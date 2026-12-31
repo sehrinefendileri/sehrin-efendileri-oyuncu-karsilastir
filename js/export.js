@@ -1,736 +1,366 @@
-import { CONFIG } from './config.js';
-import { getOutcome, getDisplayValues } from './comparison.js';
-import { Utils } from './utils.js';
+import {CONFIG as C} from './config.js';
+import {getOutcome,getDisplayValues} from './comparison.js';
+import {Utils} from './utils.js';
+import {paths} from './ui.js';
 
-const WIDTH = 1200;
-const SCALE = 2;
-const PADDING = 34;
-const GAP = 76;
-const CARD_WIDTH = (WIDTH - PADDING * 2 - GAP) / 2;
-const BADGES_PER_ROW = 3;
-const HEADER_WIDTH = 580;
-const HEADER_HEIGHT = 90;
-const HEADER_Y = 24;
-const CLAN_FONT_RATIO = .72;
-const MIN_NICK_SIZE = 17;
-const FONT = '"Segoe UI", Arial, sans-serif';
+export async function downloadImage(data){
 
-const C = {
-    background: '#100b15',
-    header: 'rgba(27,17,30,0.94)',
-    card: 'rgba(27,17,30,0.84)',
-    line: '#45334f',
-    border: '#7556a2',
-    badge: '#34243c',
-    text: '#f4f1f7',
-    muted: '#c3b8ce',
-    accent: '#b89aff',
-    clan: '#c4a5ff',
-    win: '#4ade80',
-    lose: '#b7adbf',
-    red: '#fda4af',
-    tie: '#facc15'
-};
+  const bg=new Image();
+  bg.src=C.BACKGROUND_URL;
+  await bg.decode();
 
-function font(ctx, size, weight = 700) {
-    ctx.font = `${weight} ${size}px ${FONT}`;
-}
+  const canvas=document.createElement('canvas');
+  const {winnerKey,score}=getOutcome(data);
+  const keys=['p1','p2'];
 
-function text(ctx, value, x, y, color = C.text, align = 'left') {
-    ctx.fillStyle = color;
-    ctx.textAlign = align;
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(value), x, y);
-}
+  const rows=Math.max(...keys.map(k=>data.cats[k].length));
+  const footer=985+rows*62;
 
-function rounded(ctx, x, y, w, h, radius, fill, stroke = null) {
+  canvas.width=2400;
+  canvas.height=(footer+100)*2;
+
+  const ctx=canvas.getContext('2d');
+  ctx.scale(2,2);
+
+  const white='#f6f6fb';
+  const muted='#bbc1d2';
+  const green='#78efbb';
+  const red='#ff6578';
+
+  /* KUTU OLUŞTURMA */
+
+  function box(x,y,w,h,fill,r=0){
+    ctx.fillStyle=fill;
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, radius);
-    ctx.fillStyle = fill;
+    ctx.roundRect(x,y,w,h,r);
     ctx.fill();
+  }
 
-    if (stroke) {
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = stroke;
-        ctx.stroke();
-    }
-}
+  /* METİN OLUŞTURMA */
 
-function line(ctx, x1, x2, y) {
-    ctx.beginPath();
-    ctx.moveTo(x1, y);
-    ctx.lineTo(x2, y);
-    ctx.strokeStyle = C.line;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-}
+  function label(value,x,y,size,color=white,width=1100,weight=700){
+    ctx.textAlign='center';
+    ctx.fillStyle=color;
+    ctx.font=weight+' '+size+'px "Segoe UI", Arial, sans-serif';
+    ctx.fillText(value,x,y,width);
+  }
 
-function wrap(ctx, value, maxWidth, firstWidth = maxWidth) {
-    const characters = Array.from(String(value));
-    const result = [];
+  /* SİMGE OLUŞTURMA */
 
-    let start = 0;
-    let width = firstWidth;
-
-    while (start < characters.length) {
-        let end = start;
-        let lastBreak = -1;
-        let current = '';
-
-        while (end < characters.length) {
-            const next = current + characters[end];
-
-            if (ctx.measureText(next).width > width) {
-                break;
-            }
-
-            current = next;
-
-            if (/\s/u.test(characters[end])) {
-                lastBreak = end + 1;
-            }
-
-            end++;
-        }
-
-        if (end === start) {
-            if (!result.length && width < maxWidth) {
-                result.push('');
-                width = maxWidth;
-                continue;
-            }
-
-            end++;
-        } else if (
-            end < characters.length &&
-            lastBreak > start
-        ) {
-            end = lastBreak;
-        }
-
-        result.push(
-            characters.slice(start, end).join('')
-        );
-
-        start = end;
-        width = maxWidth;
-    }
-
-    return result.length ? result : [''];
-}
-
-function nameLayout(ctx, nick, width, maxSize) {
-    const { clan, name } = Utils.splitNick(nick);
-
-    const minSize = Math.min(MIN_NICK_SIZE, maxSize);
-
-    let size = maxSize;
-    let clanSize = 0;
-    let clanWidth = 0;
-    let nameWidth = 0;
-    let gap = 0;
-
-    function measure() {
-        clanSize = size * CLAN_FONT_RATIO;
-
-        font(ctx, clanSize, 700);
-        clanWidth = clan
-            ? ctx.measureText(clan).width
-            : 0;
-
-        font(ctx, size, 800);
-        nameWidth = ctx.measureText(name).width;
-
-        gap = clan && name
-            ? ctx.measureText(' ').width + 2
-            : 0;
-    }
-
-    measure();
-
-    while (
-        size > minSize &&
-        clanWidth + gap + nameWidth > width
-    ) {
-        size = Math.max(minSize, size - 1);
-        measure();
-    }
-
-    font(ctx, size, 800);
-
-    const lines = clanWidth + gap + nameWidth <= width
-        ? [name]
-        : wrap(
-            ctx,
-            name,
-            width,
-            Math.max(0, width - clanWidth - gap)
-        );
-
-    const lineHeight = size * 1.25;
-
-    return {
-        clan,
-        clanSize,
-        clanWidth,
-        gap,
-        lines,
-        size,
-        lineHeight,
-        height: lines.length * lineHeight
-    };
-}
-
-function drawName(ctx, layout, center, y, nameHeight) {
-    let cursor = y + (nameHeight - layout.height) / 2;
-
-    layout.lines.forEach((item, index) => {
-        const clan = index === 0 ? layout.clan : '';
-        const clanWidth = clan ? layout.clanWidth : 0;
-        const gap = clan && item ? layout.gap : 0;
-
-        font(ctx, layout.size, 800);
-
-        const nameWidth = ctx.measureText(item).width;
-        const totalWidth = clanWidth + gap + nameWidth;
-
-        let x = center - totalWidth / 2;
-
-        const lineY = cursor + layout.lineHeight / 2;
-
-        if (clan) {
-            font(ctx, layout.clanSize, 700);
-            text(ctx, clan, x, lineY, C.clan);
-
-            x += clanWidth + gap;
-        }
-
-        if (item) {
-            font(ctx, layout.size, 800);
-            text(ctx, item, x, lineY, C.text);
-        }
-
-        cursor += layout.lineHeight;
-    });
-}
-
-function drawHeader(ctx) {
-    const x = (WIDTH - HEADER_WIDTH) / 2;
-
-    rounded(
-        ctx,
-        x,
-        HEADER_Y,
-        HEADER_WIDTH,
-        HEADER_HEIGHT,
-        18,
-        C.header,
-        '#8063b1'
-    );
-
-    font(ctx, 30, 850);
-
-    text(
-        ctx,
-        'OYUNCU KARŞILAŞTIRMA',
-        WIDTH / 2,
-        HEADER_Y + 29,
-        C.text,
-        'center'
-    );
-
-    font(ctx, 16, 700);
-
-    text(
-        ctx,
-        `${CONFIG.SERVER_NAME} · ${CONFIG.SERVER_ADDRESS}`,
-        WIDTH / 2,
-        HEADER_Y + 62,
-        C.clan,
-        'center'
-    );
-}
-
-function drawBadges(ctx, badges, x, y, rows) {
-    const center = x + CARD_WIDTH / 2;
-
-    font(ctx, 13, 750);
-
-    const height = 26;
-    const gap = 7;
-
-    for (let i = 0; i < badges.length; i += BADGES_PER_ROW) {
-        const pair = badges.slice(i, i + BADGES_PER_ROW);
-
-        const widths = pair.map(
-            label => ctx.measureText(label).width + 22
-        );
-
-        const total = widths.reduce(
-            (sum, w) => sum + w,
-            0
-        ) + gap * (pair.length - 1);
-
-        let offset = center - total / 2;
-
-        const rowY = y
-            + (rows - Math.ceil(badges.length / BADGES_PER_ROW))
-            * (height + gap) / 2
-            + i / BADGES_PER_ROW * (height + gap);
-
-        pair.forEach((label, index) => {
-            rounded(
-                ctx,
-                offset,
-                rowY,
-                widths[index],
-                height,
-                7,
-                C.badge,
-                C.line
-            );
-
-            text(
-                ctx,
-                label,
-                offset + widths[index] / 2,
-                rowY + height / 2,
-                C.text,
-                'center'
-            );
-
-            offset += widths[index] + gap;
-        });
-    }
-}
-
-function drawCard(ctx, data, key, x, y, layout, sizes, winnerKey) {
-    const {
-        badgeRows,
-        badgeHeight,
-        nameHeight,
-        cardHeight,
-        statsTop
-    } = sizes;
-
-    rounded(
-        ctx,
-        x,
-        y,
-        CARD_WIDTH,
-        cardHeight,
-        22,
-        C.card,
-        key === winnerKey ? C.win : C.border
-    );
-
-    drawBadges(
-        ctx,
-        data.cats[key].map(stat => CONFIG.BADGES[stat]),
-        x,
-        y + 20,
-        badgeRows
-    );
-
-    drawName(
-        ctx,
-        layout,
-        x + CARD_WIDTH / 2,
-        y + 20 + badgeHeight + 9,
-        nameHeight
-    );
-
-    CONFIG.STAT_KEYS.forEach((stat, index) => {
-        const top = y + statsTop + index * 49;
-
-        line(
-            ctx,
-            x + 22,
-            x + CARD_WIDTH - 22,
-            top
-        );
-
-        font(ctx, 15, 700);
-
-        text(
-            ctx,
-            CONFIG.NAMES[stat],
-            x + 22,
-            top + 24,
-            C.muted
-        );
-
-        const result = data.res[stat];
-
-        const color = result === key
-            ? C.win
-            : result === 'tie'
-                ? C.tie
-                : C.lose;
-
-        font(ctx, 23, 800);
-
-        const value = getDisplayValues(data, stat)[key];
-
-        let size = 23;
-
-        while (
-            size > 13 &&
-            ctx.measureText(value).width > CARD_WIDTH - 205
-        ) {
-            font(ctx, --size, 800);
-        }
-
-        text(
-            ctx,
-            value,
-            x + CARD_WIDTH - 22,
-            top + 24,
-            color,
-            'right'
-        );
-    });
-}
-
-function drawBackground(ctx, image, width, height) {
-    const sourceWidth = image.naturalWidth || image.width;
-    const sourceHeight = image.naturalHeight || image.height;
-
-    if (!sourceWidth || !sourceHeight) {
-        throw new Error('Arka plan görseli okunamadı.');
-    }
-
-    const overscan = CONFIG.BACKGROUND_BLUR * 3;
-
-    const factor = Math.max(
-        (width + overscan * 2) / sourceWidth,
-        (height + overscan * 2) / sourceHeight
-    );
-
-    const w = sourceWidth * factor;
-    const h = sourceHeight * factor;
-
-    ctx.fillStyle = C.background;
-    ctx.fillRect(0, 0, width, height);
-
+  function symbol(key,x,y,size,color){
     ctx.save();
-
-    ctx.filter = `blur(${CONFIG.BACKGROUND_BLUR}px)`;
-
-    ctx.drawImage(
-        image,
-        (width - w) / 2,
-        (height - h) / 2,
-        w,
-        h
-    );
-
+    ctx.translate(x-size/2,y-size/2);
+    ctx.scale(size/24,size/24);
+    ctx.strokeStyle=color;
+    ctx.lineWidth=1.9;
+    ctx.lineCap=ctx.lineJoin='round';
+    ctx.stroke(new Path2D(paths[key]));
     ctx.restore();
+  }
 
-    ctx.fillStyle = `rgba(0,0,0,${CONFIG.BACKGROUND_DARKNESS})`;
-    ctx.fillRect(0, 0, width, height);
-}
 
-async function loadBackground() {
-    const image = new Image();
+  /* ==========================================
+     GENEL ARKA PLAN
+  ========================================== */
 
-    image.src = CONFIG.BACKGROUND_URL;
+  box(0,0,1200,footer+100,'#131620');
 
-    await image.decode();
+  ctx.drawImage(
+    bg,
+    0,305,bg.width,400,
+    0,0,1200,375
+  );
 
-    return image;
-}
+  const fade=ctx.createLinearGradient(0,0,0,375);
 
-export function createComparisonCanvas(data, background) {
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
+  fade.addColorStop(0,'#0c101bc4');
+  fade.addColorStop(1,'#131620');
 
-    if (!ctx) {
-        throw new Error('Canvas kullanılamıyor.');
+  box(0,0,1200,375,fade);
+
+
+  /* ==========================================
+     BAŞLIK ARKA PLAN KARARTMASI
+  ========================================== */
+
+  const titleFade=ctx.createLinearGradient(0,0,0,165);
+
+  titleFade.addColorStop(0,'rgba(0,0,0,0.52)');
+  titleFade.addColorStop(0.50,'rgba(0,0,0,0.38)');
+  titleFade.addColorStop(1,'rgba(0,0,0,0)');
+
+  box(0,0,1200,165,titleFade);
+
+
+  /* ÜST DEKORATİF ÇİZGİ */
+
+  box(0,0,1200,9,red);
+
+
+  /* ==========================================
+     SUNUCU ADI VE KARŞILAŞTIRMA BAŞLIĞI
+  ========================================== */
+
+  ctx.save();
+
+  ctx.shadowColor='rgba(0,0,0,0.75)';
+  ctx.shadowBlur=8;
+  ctx.shadowOffsetX=0;
+  ctx.shadowOffsetY=2;
+
+  label(
+    C.SERVER_NAME,
+    600,
+    68,
+    32,
+    '#ffffff',
+    1100,
+    800
+  );
+
+  label(
+    'OYUNCU KARŞILAŞTIRMA',
+    600,
+    103,
+    22,
+    '#e2e5ed',
+    1100,
+    700
+  );
+
+  ctx.restore();
+
+
+  /* ==========================================
+     OYUNCU İSİMLERİ
+  ========================================== */
+
+  const sides=[257,943];
+
+  keys.forEach((key,i)=>{
+
+    const color=key===winnerKey?green:white;
+
+    const {clan,name}=Utils.splitNick(data[key].nick);
+
+    /* KLAN ETİKETİ */
+
+    if(clan){
+      label(
+        clan,
+        sides[i],
+        179,
+        25,
+        color,
+        400
+      );
     }
 
-    const outcome = getOutcome(data);
+    /* OYUNCU NİCKİ */
 
-    const names = ['p1', 'p2'].map(
-        key => nameLayout(
-            ctx,
-            data[key].nick,
-            CARD_WIDTH - 44,
-            30
-        )
+    label(
+      name||data[key].nick,
+      sides[i],
+      249,
+      46,
+      color,
+      420
     );
 
-    const nameHeight = Math.max(
-        ...names.map(layout => layout.height),
-        56
+  });
+
+
+  /* ==========================================
+     KARŞILAŞTIRMA SKORU
+  ========================================== */
+
+  label('SKOR',600,179,22,muted);
+
+  label(
+    score,
+    600,
+    260,
+    78,
+    white,
+    225
+  );
+
+
+  /* ==========================================
+     KAZANAN OYUNCU
+  ========================================== */
+
+  box(
+    48,
+    311,
+    1104,
+    78,
+    winnerKey?'#14352d':'#252939',
+    18
+  );
+
+  label(
+    winnerKey
+      ? 'Kazanan  ·  '+data[winnerKey].nick
+      : 'Berabere',
+    600,
+    361,
+    33,
+    winnerKey?green:white,
+    1030
+  );
+
+
+  /* ==========================================
+     KARŞILAŞTIRMA İSTATİSTİKLERİ
+  ========================================== */
+
+  C.STAT_KEYS.forEach((stat,i)=>{
+
+    const y=412+108*i;
+
+    const values=getDisplayValues(data,stat);
+
+    box(
+      48,
+      y,
+      1104,
+      96,
+      '#1e222f',
+      14
     );
 
-    const badgeRows = Math.max(
-        0,
-        ...['p1', 'p2'].map(
-            key => Math.ceil(
-                data.cats[key].length / BADGES_PER_ROW
-            )
-        )
+    symbol(
+      stat,
+      600,
+      y+28,
+      28,
+      red
     );
 
-    const badgeHeight = badgeRows * 33;
-
-    const statsTop = 20
-        + badgeHeight
-        + 9
-        + nameHeight
-        + 22;
-
-    const cardHeight = statsTop
-        + CONFIG.STAT_KEYS.length * 49
-        + 16;
-
-    const cardY = HEADER_Y + HEADER_HEIGHT + 24;
-    const panelY = cardY + cardHeight + 22;
-
-    const winnerLayout = nameLayout(
-        ctx,
-        outcome.winnerKey
-            ? outcome.winnerNick
-            : 'Her iki oyuncu eşit puanda',
-        WIDTH - 120,
-        30
+    label(
+      C.NAMES[stat],
+      600,
+      y+73,
+      26,
+      muted,
+      260
     );
 
-    const winnerHeight = Math.max(
-        36,
-        winnerLayout.height
-    );
+    keys.forEach((key,j)=>{
 
-    const panelHeight = 200 + winnerHeight;
-    const height = Math.ceil(panelY + panelHeight + 28);
+      const won=data.res[stat]===key;
 
-    canvas.width = WIDTH * SCALE;
-    canvas.height = height * SCALE;
-
-    ctx.scale(SCALE, SCALE);
-
-    drawBackground(
-        ctx,
-        background,
-        WIDTH,
-        height
-    );
-
-    drawHeader(ctx);
-
-    const sizes = {
-        badgeRows,
-        badgeHeight,
-        nameHeight,
-        cardHeight,
-        statsTop
-    };
-
-    drawCard(
-        ctx,
-        data,
-        'p1',
-        PADDING,
-        cardY,
-        names[0],
-        sizes,
-        outcome.winnerKey
-    );
-
-    drawCard(
-        ctx,
-        data,
-        'p2',
-        WIDTH - PADDING - CARD_WIDTH,
-        cardY,
-        names[1],
-        sizes,
-        outcome.winnerKey
-    );
-
-    rounded(
-        ctx,
-        WIDTH / 2 - 28,
-        cardY + cardHeight / 2 - 28,
-        56,
-        56,
-        28,
-        '#2c1c38',
-        C.accent
-    );
-
-    font(ctx, 21, 900);
-
-    text(
-        ctx,
-        'VS',
-        WIDTH / 2,
-        cardY + cardHeight / 2,
-        C.text,
-        'center'
-    );
-
-    rounded(
-        ctx,
-        PADDING,
-        panelY,
-        WIDTH - 2 * PADDING,
-        panelHeight,
-        19,
-        C.card,
-        C.border
-    );
-
-    font(ctx, 16, 850);
-
-    text(
-        ctx,
-        outcome.winnerKey ? 'KAZANAN' : 'BERABERE',
-        WIDTH / 2,
-        panelY + 23,
-        C.tie,
-        'center'
-    );
-
-    drawName(
-        ctx,
-        winnerLayout,
-        WIDTH / 2,
-        panelY + 40,
-        winnerHeight
-    );
-
-    const scoreY = panelY + 40 + winnerHeight;
-
-    font(ctx, 13, 700);
-
-    text(
-        ctx,
-        CONFIG.SCORE_LABEL,
-        WIDTH / 2,
-        scoreY + 20,
-        C.muted,
-        'center'
-    );
-
-    font(ctx, 39, 900);
-
-    text(
-        ctx,
-        outcome.score,
-        WIDTH / 2,
-        scoreY + 58,
-        C.text,
-        'center'
-    );
-
-    const chipGap = 8;
-
-    const chipWidth = (
-        WIDTH - 2 * PADDING - 52 - chipGap * 4
-    ) / 5;
-
-    CONFIG.STAT_KEYS.forEach((stat, index) => {
-        const result = data.res[stat];
-        const isTie = result === 'tie';
-        const won = outcome.winnerKey
-            && result === outcome.winnerKey;
-
-        const color = isTie
-            ? C.tie
-            : outcome.winnerKey
-                ? (won ? C.win : C.red)
-                : C.muted;
-
-        const marker = isTie
-            ? '='
-            : outcome.winnerKey
-                ? (won ? '✓' : '×')
-                : result === 'p1'
-                    ? '1.'
-                    : '2.';
-
-        const x = PADDING
-            + 26
-            + index * (chipWidth + chipGap);
-
-        rounded(
-            ctx,
-            x,
-            scoreY + 86,
-            chipWidth,
-            36,
-            8,
-            C.badge,
-            C.line
+      if(won){
+        box(
+          sides[j]-183,
+          y+12,
+          366,
+          72,
+          '#17332e',
+          12
         );
+      }
 
-        font(ctx, 14, 750);
+      label(
+        values[key].replace(
+          '.',
+          stat==='kd'||stat==='hs'?',':'.'
+        ),
+        sides[j],
+        y+61,
+        40,
+        won?green:white,
+        344
+      );
 
-        text(
-            ctx,
-            `${marker} ${CONFIG.NAMES[stat]}`,
-            x + chipWidth / 2,
-            scoreY + 104,
-            color,
-            'center'
-        );
     });
 
-    font(ctx, 15, 600);
+  });
 
-    text(
-        ctx,
-        outcome.summary,
-        WIDTH / 2,
-        scoreY + 143,
-        C.muted,
-        'center'
-    );
 
-    return canvas;
-}
+  /* ==========================================
+     BAŞARI ROZETLERİ
+  ========================================== */
 
-export async function downloadImage(data) {
-    if (document.fonts?.ready) {
-        await document.fonts.ready;
-    }
+  keys.forEach((key,i)=>{
 
-    const background = await loadBackground();
+    data.cats[key].forEach((stat,j)=>{
 
-    const canvas = createComparisonCanvas(
-        data,
-        background
-    );
+      const y=969+j*62;
 
-    const blob = await new Promise((resolve, reject) => {
-        canvas.toBlob(value => {
-            if (value) {
-                resolve(value);
-            } else {
-                reject(
-                    new Error('PNG oluşturulamadı.')
-                );
-            }
-        }, 'image/png');
+      box(
+        sides[i]-205,
+        y,
+        410,
+        50,
+        '#391e2d',
+        12
+      );
+
+      symbol(
+        stat,
+        sides[i]-173,
+        y+25,
+        24,
+        red
+      );
+
+      label(
+        C.BADGES[stat],
+        sides[i]+16,
+        y+33,
+        21,
+        '#ffd3df',
+        336
+      );
+
     });
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+  });
 
-    link.download = `${Utils.safeFilename(data.p1.nick)}_VS_${Utils.safeFilename(data.p2.nick)}_Karsilastirma.png`;
 
-    link.href = url;
+  /* ==========================================
+     ALT BİLGİ VE SUNUCU IP ADRESİ
+  ========================================== */
 
-    document.body.append(link);
+  box(
+    48,
+    footer,
+    1104,
+    2,
+    '#343848'
+  );
 
-    link.click();
-    link.remove();
+  label(
+    'COUNTER-STRIKE 1.6     /     '+C.SERVER_ADDRESS,
+    600,
+    footer+60,
+    25,
+    muted
+  );
 
-    setTimeout(
-        () => URL.revokeObjectURL(url),
-        30000
-    );
+
+  /* ==========================================
+     PNG OLARAK İNDİRME
+  ========================================== */
+
+  const a=document.createElement('a');
+
+  a.download=keys
+    .map(k=>Utils.safeFilename(data[k].nick))
+    .join('_vs_')+'.png';
+
+  const blob=await new Promise(resolve=>
+    canvas.toBlob(resolve,'image/png')
+  );
+
+  if(!blob)throw new Error('PNG');
+
+  a.href=URL.createObjectURL(blob);
+
+  a.click();
+
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+
 }

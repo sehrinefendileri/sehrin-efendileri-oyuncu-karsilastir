@@ -1,211 +1,757 @@
-:root {
-    color-scheme: dark;
-    --background-darkness: .58;
-    --background-blur: 3px;
-    --bg: #100a11;
-    --card: #1b111e;
-    --line: #35283e;
-    --accent: #a78bfa;
-    --clan: #c4a5ff;
-    --text: #f4f1f7;
-    --muted: #b9b2c3;
-    --win: #4ade80;
-    --tie: #facc15;
-    --lose: #a9a1b3;
+/* ==========================================
+   GENEL AYARLAR
+========================================== */
+
+*{
+    box-sizing:border-box;
 }
-* { box-sizing: border-box; }
-body {
-    background: #080609 url("../banner.jpg") center / cover no-repeat fixed;
-    color: var(--text);
-    font-family: "Segoe UI", Arial, sans-serif;
-    margin: 0;
-    min-height: 100vh;
-    padding: 22px 16px 34px;
-    text-align: center;
+
+:root{
+    color-scheme:dark;
+    --line:#30323e;
+    --soft:#b4b6c5;
+    --red:#ff525f;
+    --panel:#151720;
 }
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    background: rgba(0, 0, 0, var(--background-darkness));
-    backdrop-filter: blur(var(--background-blur));
+
+[hidden]{
+    display:none!important;
 }
-.content-wrap {
-    position: relative;
-    z-index: 1;
-    isolation: isolate;
-    width: 100%;
-    max-width: 960px;
-    margin-inline: auto;
+
+body{
+    position:relative;
+    isolation:isolate;
+    margin:0;
+    background:#090b10;
+    color:#fafafd;
+    font:16px/1.45 "Segoe UI",Arial,sans-serif;
+    min-height:100vh;
 }
-.page-header {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    margin-bottom: 22px;
+
+body:before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    background:
+        radial-gradient(
+            ellipse at 20% 0%,
+            #4313234d,
+            transparent 52%
+        ),
+        linear-gradient(
+            #090b10de,
+            #090b10 96%
+        ),
+        url(../banner.jpg) center top/cover no-repeat;
 }
-.header-panel {
-    width: 100%;
-    max-width: 580px;
-    padding: 18px 24px;
-    background: linear-gradient(155deg, rgba(34, 21, 34, .94), rgba(15, 11, 18, .96));
-    border: 1px solid #8063b1;
-    border-radius: 18px;
-    box-shadow: 0 12px 32px #0008;
-    text-align: center;
+
+.shell{
+    width:min(942px,92%);
+    margin:auto;
 }
-h1 {
-    color: var(--text);
-    font-size: clamp(20px, 4vw, 30px);
-    font-weight: 850;
-    line-height: 1.2;
-    letter-spacing: 1.2px;
-    margin: 0 0 8px;
-    overflow-wrap: anywhere;
-    text-shadow: 0 2px 8px #0008;
+
+.bar,
+button,
+.brand,
+label,
+form,
+summary,
+.tabs,
+.actions,
+#list,
+.rank,
+.badges{
+    display:flex;
+    align-items:center;
+    gap:10px;
 }
-.server-info {
-    color: var(--clan);
-    font-size: clamp(12px, 2.3vw, 16px);
-    font-weight: 700;
-    line-height: 1.4;
-    margin: 0;
-    letter-spacing: .4px;
-    overflow-wrap: anywhere;
+
+.bar{
+    justify-content:space-between;
 }
-.search-box { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 0 0 24px; }
-.input-group { display: flex; gap: 8px; min-width: 0; }
-.player-input {
-    background: #0c090e;
-    border: 1px solid #8065c4;
-    color: var(--text);
-    border-radius: 9px;
-    font: inherit;
-    font-size: 13px;
-    padding: 12px;
-    text-align: center;
-    width: 220px;
-    min-width: 0;
+
+
+/* ==========================================
+   ÜST MENÜ
+========================================== */
+
+header{
+    background:#0b0d13eb;
+    border-bottom:1px solid var(--line);
+    padding:17px 0;
 }
-.player-input::placeholder { color: #aaa0b4; }
-.player-input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
-button { font-family: inherit; }
-#search-btn, .btn-action {
-    border: 1px solid #9a78ed;
-    border-radius: 9px;
-    background: #6d28d9;
-    color: white;
-    font-size: 13px;
-    font-weight: 800;
-    padding: 12px 18px;
-    cursor: pointer;
-    transition: background .15s;
+
+.brand{
+    font-weight:900;
+    letter-spacing:1.4px;
+    text-decoration:none;
+    color:white;
 }
-#search-btn:hover:not(:disabled), .btn-action:hover:not(:disabled) { background: #7c3aed; }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-button:disabled { opacity: .58; cursor: not-allowed !important; }
-#error-message { display: none; color: #fca5a5; margin: 0 0 16px; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
-#comparison-wrapper { display: none; flex-direction: column; align-items: center; gap: 20px; width: 100%; }
-.cards-layout { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
-.player-card {
-    display: grid;
-    grid-template-rows: auto auto auto;
-    row-gap: 10px;
-    background: linear-gradient(155deg, rgba(34, 21, 34, .94), rgba(15, 11, 18, .96) 85%);
-    border: 1px solid #7357a2;
-    border-radius: 23px;
-    box-shadow: 0 12px 32px #0009;
-    padding: 20px;
-    width: 100%;
-    min-width: 0;
-    max-width: 440px;
-    text-align: left;
+
+
+/* ==========================================
+   BUTONLAR VE SİMGELER
+========================================== */
+
+button,
+input{
+    font:inherit;
+    color:inherit;
 }
-.player-card.is-winner { border-color: #4ade80; box-shadow: 0 0 0 1px #4ade8040, 0 12px 32px #0009; }
-.badge-box { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-content: center; min-width: 0; }
-.badge {
-    max-width: 100%;
-    text-align: center;
-    border: 1px solid #65506e;
-    background: #2b1e31;
-    color: #eee8f4;
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-weight: 750;
-    font-size: 10px;
-    letter-spacing: .25px;
-    overflow-wrap: anywhere;
+
+button,
+summary{
+    cursor:pointer;
+    font-size:14px;
+    font-weight:600;
 }
-.card-nick {
-    margin: 0;
-    min-width: 0;
-    width: 100%;
-    align-self: center;
-    text-align: center;
-    font-weight: 850;
-    font-size: clamp(20px, 3vw, 28px);
-    line-height: 1.25;
-    overflow-wrap: anywhere;
+
+button{
+    border:1px solid #393b46;
+    border-radius:10px;
+    min-height:44px;
+    padding:10px 16px;
+    background:#20222c;
+    justify-content:center;
 }
-.nick-identity {
-    display: inline;
-    line-height: inherit;
-    white-space: normal;
-    overflow-wrap: anywhere;
+
+button:hover,
+summary:hover{
+    background:#2d303c;
 }
-.clan-tag {
-    display: inline-block;
-    color: var(--clan);
-    font-size: .72em;
-    font-weight: 700;
-    letter-spacing: .7px;
-    white-space: nowrap;
-    vertical-align: baseline;
+
+button:disabled{
+    cursor:wait;
+    opacity:.65;
 }
-.nick-text {
-    display: inline;
-    color: var(--text);
-    font-weight: 850;
-    white-space: normal;
-    overflow-wrap: anywhere;
+
+svg{
+    stroke:currentColor;
+    stroke-width:1.8;
+    fill:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    width:19px;
+    height:19px;
+    flex:none;
 }
-.stat-container { display: grid; grid-template-rows: repeat(5, minmax(40px,auto)); align-self: start; min-width: 0; }
-.stat-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 9px 0; min-width: 0; }
-.stat-row b { color: var(--muted); font-size: 11px; font-weight: 700; }
-.stat-row span {
-    min-width: 0;
-    font-size: 17px;
-    font-weight: 800;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+
+#ip{
+    font:14px monospace;
+    color:#dedee6;
+    background:transparent;
 }
-.stat-win { color: var(--win); }
-.stat-lose { color: var(--lose); }
-.stat-tie { color: var(--tie); }
-.vs-badge { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border: 2px solid #a78bfa; border-radius: 50%; background: #1c1224; color: white; font-size: 19px; font-weight: 900; box-shadow: 0 0 18px #8b5cf64d; }
-.results-section { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
-.winner-panel { width: 100%; border-radius: 20px; border: 1px solid #8063b1; background: linear-gradient(155deg, rgba(34, 21, 34, .95), rgba(15, 11, 18, .97)); padding: 20px; text-align: center; }
-.winner-title { font-size: 13px; color: #facc15; letter-spacing: 1.6px; font-weight: 850; }
-.winner-name {
-    width: 100%;
-    min-width: 0;
-    color: var(--text);
-    font-size: 25px;
-    font-weight: 850;
-    line-height: 1.25;
-    margin: 9px 0 14px;
-    overflow-wrap: anywhere;
+
+#ip:hover{
+    border-color:var(--red);
 }
-.winner-score-label { font-size: 10px; color: var(--muted); letter-spacing: .7px; font-weight: 700; }
-.winner-score-val { color: var(--text); font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 2px 0 14px; }
-.checklist { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.check-item { background: #231a2a; border: 1px solid #3d3045; padding: 7px 10px; border-radius: 6px; font-size: 11px; font-weight: 750; display: flex; align-items: center; gap: 5px; }
-.text-win { color: var(--win); }
-.text-lose { color: #fda4af; }
-.text-tie { color: var(--tie); }
-.winner-summary { color: var(--muted); font-size: 12px; margin-top: 14px; }
-.action-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 3px; }
-.btn-action:not(.btn-download) { background: #1c1623; border-color: #554663; }
-.btn-action:not(.btn-download):hover { background: #35263f; }
+
+
+/* ==========================================
+   ANA SAYFA YERLEŞİMİ
+========================================== */
+
+main{
+    padding:32px 0 60px;
+    display:grid;
+    gap:18px;
+    grid-template-columns:minmax(0,1fr);
+}
+
+.hero,
+.panel,
+.card{
+    border:1px solid var(--line);
+    border-radius:19px;
+    overflow:hidden;
+    background:var(--panel);
+}
+
+
+/* ==========================================
+   BANNER VE KARŞILAŞTIRMA ALANI
+========================================== */
+
+.hero{
+    padding:42px 34px 32px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #171821 0%,
+            #171821 42%,
+            #171821 48%,
+            rgba(23,24,33,.98) 51%,
+            rgba(23,24,33,.92) 55%,
+            rgba(23,24,33,.78) 60%,
+            rgba(23,24,33,.53) 66%,
+            rgba(23,24,33,.28) 74%,
+            rgba(23,24,33,.12) 84%,
+            rgba(23,24,33,.08) 100%
+        ),
+
+        linear-gradient(
+            0deg,
+            #11131d 0%,
+            rgba(17,19,29,.85) 12%,
+            rgba(17,19,29,.48) 30%,
+            rgba(17,19,29,.15) 55%,
+            transparent 85%
+        ),
+
+        url(../banner.jpg) right 42%/58% auto no-repeat,
+
+        #171821;
+}
+
+
+/* TABLETTE BANNER GEÇİŞİNİ KORU */
+
+@media(min-width:621px) and (max-width:800px){
+
+    body:not(.ready) .hero{
+        background-size:
+            auto,
+            auto,
+            62% auto,
+            auto;
+
+        background-position:
+            center,
+            center,
+            right 42%,
+            center;
+    }
+
+}
+
+
+/* ==========================================
+   BANNER BAŞLIKLARI
+========================================== */
+
+.eyebrow,
+small,
+footer{
+    font-size:12px;
+    letter-spacing:1.6px;
+    font-weight:700;
+}
+
+.eyebrow{
+    color:#ff6873;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.eyebrow:before{
+    content:"";
+    width:26px;
+    height:3px;
+    background:currentColor;
+}
+
+h1{
+    font-size:clamp(32px,5vw,50px);
+    line-height:1.1;
+    margin:12px 0 8px;
+    letter-spacing:-2px;
+}
+
+p{
+    margin:0;
+    color:var(--soft);
+}
+
+
+/* ==========================================
+   OYUNCU SORGULAMA FORMU
+========================================== */
+
+form{
+    max-width:none;
+    margin-top:28px;
+    gap:9px;
+}
+
+label{
+    background:#0c0d15;
+    border:1px solid #454653;
+    border-radius:10px;
+    flex:1;
+    min-width:0;
+    padding:0 15px;
+    color:var(--soft);
+}
+
+label:focus-within{
+    border-color:var(--red);
+}
+
+label span{
+    font:bold 13px monospace;
+    color:#ff697d;
+    border-right:1px solid #383947;
+    padding-right:10px;
+}
+
+input{
+    width:100%;
+    min-width:0;
+    background:none;
+    outline:0;
+    border:none;
+    color:white;
+    height:50px;
+}
+
+input::placeholder{
+    color:#9fa0ae;
+}
+
+.primary{
+    background:#cd1836;
+    border-color:#f13850;
+    color:white;
+}
+
+.primary:hover{
+    background:#ed2443;
+}
+
+form button{
+    min-height:52px;
+    padding:0 21px;
+    font-size:16px;
+}
+
+#swap,
+#clear{
+    padding:0;
+    width:46px;
+}
+
+#clear{
+    background:#15171ff2;
+}
+
+#error-message:not(:empty){
+    margin-top:12px;
+    color:#ff96a0;
+    overflow-wrap:anywhere;
+}
+
+
+/* ==========================================
+   KARŞILAŞTIRMA SONRASI ÜST PANEL
+========================================== */
+
+.ready .hero{
+    padding:18px 22px;
+    background:var(--panel);
+}
+
+.ready .hero :is(.eyebrow,p){
+    display:none;
+}
+
+.ready h1{
+    font-size:21px;
+    letter-spacing:-.5px;
+    margin:0;
+}
+
+.ready form{
+    margin-top:14px;
+}
+
+
+/* ==========================================
+   KARŞILAŞTIRMA PANELİ
+========================================== */
+
+.board{
+    background:linear-gradient(
+        125deg,
+        #1e202c,
+        #11131b
+    );
+
+    padding:0 24px 22px;
+}
+
+.duo,
+.row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 28% minmax(0,1fr);
+    align-items:center;
+    text-align:center;
+}
+
+.duo{
+    margin:0 -24px;
+    padding:26px 24px 22px;
+
+    background:
+        linear-gradient(
+            0deg,
+            #191b26,
+            #10131ed9
+        ),
+        url(../banner.jpg) center 44%/cover;
+}
+
+.duo small{
+    color:#c0c2cf;
+}
+
+.duo h2{
+    font-size:32px;
+    line-height:1.16;
+    margin:6px 0;
+    overflow-wrap:anywhere;
+}
+
+.clan-tag{
+    font-size:.7em;
+    color:#c9cbd7;
+}
+
+
+/* ==========================================
+   KARŞILAŞTIRMA SKORU
+========================================== */
+
+.score{
+    border-inline:1px solid #ffffff22;
+}
+
+.score strong{
+    display:block;
+    font-size:46px;
+    line-height:1.15;
+    white-space:nowrap;
+    letter-spacing:-1px;
+}
+
+.win,
+.duo .win small{
+    color:#72ebbb;
+}
+
+
+/* ==========================================
+   KAZANAN OYUNCU
+========================================== */
+
+#outcome{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    text-align:center;
+    padding:12px 16px;
+    background:#122924;
+    color:#8df0c8;
+    border:1px solid #29574c;
+    border-radius:10px;
+    overflow-wrap:anywhere;
+    font-size:14px;
+}
+
+#outcome.tie{
+    background:#242532;
+    color:#e1e3f0;
+    border-color:var(--line);
+}
+
+#outcome b{
+    max-width:100%;
+    font-size:1.1em;
+}
+
+#outcome b svg{
+    vertical-align:middle;
+    color:#ffd078;
+    margin-right:7px;
+}
+
+#outcome span{
+    max-width:100%;
+}
+
+
+/* ==========================================
+   OYUNCU İSTATİSTİKLERİ
+========================================== */
+
+#stats{
+    margin:14px 0;
+}
+
+.row{
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+    font-variant-numeric:tabular-nums;
+}
+
+.row strong{
+    font-size:22px;
+    overflow-wrap:anywhere;
+}
+
+.row span,
+.awards span,
+.pair{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    font-weight:600;
+    font-size:14px;
+    color:#d5d8e6;
+}
+
+.row span svg,
+summary>svg:first-child,
+.pair em{
+    color:#ff6176;
+}
+
+.row .win:before{
+    content:'✓';
+    font-size:.75em;
+    margin-right:.35em;
+}
+
+
+/* ==========================================
+   BAŞARI ROZETLERİ
+========================================== */
+
+.awards{
+    position:relative;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+
+.awards::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:1px;
+    background:#474957;
+    pointer-events:none;
+}
+
+.awards>div{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-content:flex-start;
+    justify-content:center;
+}
+
+.awards span{
+    background:#3a1a25;
+    color:#ffcfda;
+    border:1px solid #753847;
+    padding:6px 9px;
+    border-radius:8px;
+    font-size:11px;
+    text-align:center;
+}
+
+.awards svg{
+    width:16px;
+    height:16px;
+}
+
+
+/* ==========================================
+   İŞLEM BUTONLARI
+========================================== */
+
+.actions{
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-top:16px;
+}
+
+#favorite[aria-pressed=true] svg{
+    color:#ffc75b;
+    fill:currentColor;
+}
+
+
+/* ==========================================
+   SON KARŞILAŞTIRMALAR VE FAVORİLER
+========================================== */
+
+.tabs{
+    padding:0 22px;
+    border-bottom:1px solid var(--line);
+    gap:24px;
+}
+
+.tabs button{
+    background:none;
+    color:var(--soft);
+    border:none;
+    border-radius:0;
+    border-bottom:2px solid transparent;
+    padding:17px 2px;
+}
+
+.tabs [aria-pressed=true]{
+    color:white;
+    border-color:var(--red);
+}
+
+.tabs [aria-pressed=true] svg,
+summary svg:first-child{
+    color:var(--red);
+}
+
+#list{
+    padding:22px;
+    flex-wrap:wrap;
+    color:var(--soft);
+    font-size:14px;
+}
+
+#list button{
+    max-width:100%;
+    overflow-wrap:anywhere;
+}
+
+.clear{
+    border:0;
+    background:none;
+    margin-left:auto;
+}
+
+.pair em{
+    font-size:11px;
+    font-style:normal;
+}
+
+.pair span{
+    min-width:0;
+}
+
+
+/* ==========================================
+   KARŞILAŞTIRMA VE PUANLAMA REHBERİ
+========================================== */
+
+summary{
+    list-style:none;
+    padding:20px 22px;
+    gap:14px;
+    font-size:17px;
+}
+
+summary::-webkit-details-marker{
+    display:none;
+}
+
+summary>svg:first-child{
+    width:40px;
+    height:40px;
+    padding:9px;
+    background:#351e28;
+    border-radius:11px;
+}
+
+summary>svg:last-child{
+    margin-left:auto;
+}
+
+details[open] summary>svg:last-child{
+    transform:rotate(180deg);
+}
+
+summary small{
+    display:block;
+    letter-spacing:0;
+    font-weight:400;
+    font-size:14px;
+    color:var(--soft);
+    margin-top:4px;
+}
+
+#guide{
+    padding:20px 22px;
+    border-top:1px solid var(--line);
+    font-size:14px;
+}
+
+#guide p+p{
+    margin-top:10px;
+}
+
+#rules{
+    margin:14px 0;
+    background:#0e1119;
+    padding:4px 15px;
+    border-radius:12px;
+}
+
+.rule{
+    display:grid;
+    grid-template-columns:1fr 1fr 1.4fr;
+    gap:10px;
+    align-items:center;
+    padding:12px 0;
+}
+
+.rule+.rule{
+    border-top:1px solid var(--line);
+}
+
+.rule b{
+    color:#ffb2be;
+    text-align:right;
+    font-size:12px;
+}
+
+.rule span{
+    color:var(--soft);
+}
+
+
+/* ==========================================
+   BİLDİRİM MESAJLARI
+========================================== */
+
+#toast:not(:empty){
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%);
+    background:white;
+    color:#141620;
+    padding:12px 20px;
+    border-radius:12px;
+    font-weight:600;
+    box-shadow:0 6px 36px #0008;
+    z-index:2;
+}
+
+
+/* ==========================================
+   KLAVYE ERİŞİLEBİLİRLİĞİ
+========================================== */
+
+:focus-visible:not(input){
+    outline:2px solid #ff8994;
+    outline-offset:-2px;
+}

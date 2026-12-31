@@ -1,115 +1,51 @@
-@media (min-width: 768px) {
-    .cards-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
-        grid-template-rows: auto auto auto;
-        gap: 10px 18px;
-        align-items: stretch;
-    }
-
-    .player-card {
-        grid-row: 1 / span 3;
-        grid-template-rows: subgrid;
-        max-width: none;
-    }
-
-    #card-1 {
-        grid-column: 1;
-    }
-
-    #card-2 {
-        grid-column: 3;
-    }
-
-    .vs-badge {
-        grid-column: 2;
-        grid-row: 1 / span 3;
-        align-self: center;
-        justify-self: center;
-    }
+@media(max-width:800px){
+.hero{padding:28px 20px;background-size:auto,auto,auto 124%,auto;background-position:center,center,right -75px center,center}
+form{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr)}
+#search-btn{grid-column:1/3}
+#clear{width:100%}
+.duo h2{font-size:26px}
+.score strong{font-size:34px}
 }
-
-@media (max-width: 767px) {
-    .page-header {
-        margin-bottom: 18px;
-    }
-
-    .header-panel {
-        max-width: 440px;
-        padding: 16px 12px;
-    }
-
-    h1 {
-        font-size: clamp(18px, 5vw, 26px);
-        letter-spacing: .8px;
-    }
-
-    .server-info {
-        font-size: clamp(12px, 3vw, 14px);
-        letter-spacing: .2px;
-    }
-
-    .input-group {
-        width: min(100%, 440px);
-    }
-
-    .player-input {
-        flex: 1;
-        width: 0;
-    }
-
-    #search-btn {
-        width: min(100%, 440px);
-    }
-
-    .player-card {
-        padding: 18px;
-    }
-
-    .card-nick {
-        font-size: 25px;
-    }
-
-    .winner-name {
-        font-size: 22px;
-    }
+@media(max-width:620px){
+header{padding:12px 0}
+.brand{font-size:12px;letter-spacing:.5px}
+#ip{font-size:12px;padding:6px;gap:6px}
+main{padding:16px 0 40px;gap:14px}
+.hero{padding:110px 16px 17px;background:linear-gradient(0deg,#141620 50%,#14162011),url(../banner.jpg) center 29%/100% auto no-repeat,#141620}
+h1{letter-spacing:-1px;font-size:29px}
+.hero p,summary small{font-size:13px}
+.ready .hero{padding:16px}
+form{grid-template-columns:minmax(0,1fr) 46px;margin-top:16px}
+form label{grid-column:1;padding:0 10px}
+#swap{grid-column:2;grid-row:1/3;align-self:stretch}
+#swap svg{transform:rotate(90deg)}
+#search-btn{grid-column:1}
+.board{padding:0 10px 15px}
+.duo{margin:0 -10px;padding:18px 7px;grid-template-columns:minmax(0,1fr) 24% minmax(0,1fr)}
+.duo h2{font-size:20px;padding:0 3px}
+.clan-tag{display:block}
+.duo small{font-size:10px;letter-spacing:.4px}
+.score strong{font-size:clamp(19px,5.6vw,28px)}
+#outcome{font-size:13px;gap:4px;padding:10px}
+.row{grid-template-columns:minmax(0,1fr) 32% minmax(0,1fr)}
+.row strong{font-size:clamp(14px,4vw,18px)}
+.row span{flex-direction:column;font-size:12px;gap:3px}
+.row span svg{width:16px;height:16px}
+.awards{gap:6px}
+.awards span{font-size:10px;padding:6px;gap:4px}
+.actions{gap:8px}
+.actions button{flex:auto;padding:10px;font-size:13px}
+.tabs{gap:14px;padding:0 12px}
+.tabs button{font-size:12px;gap:5px}
+summary,#guide,#list{padding:14px}
+summary{font-size:15px;gap:10px}
+.rule{grid-template-columns:1fr 1fr;font-size:13px;gap:4px}
+.rule b{grid-column:1/-1;text-align:left}
+.rule span{text-align:right}
+#toast{width:max-content;max-width:90%}
 }
-
-@media (max-width: 360px) {
-    body {
-        padding-inline: 10px;
-    }
-
-    .header-panel {
-        padding: 14px 10px;
-    }
-
-    h1 {
-        font-size: 18px;
-        letter-spacing: .5px;
-    }
-
-    .server-info {
-        font-size: 12px;
-    }
-
-    .input-group {
-        flex-direction: column;
-    }
-
-    .player-input {
-        width: 100%;
-    }
-
-    .card-nick {
-        font-size: 22px;
-    }
-
-    .winner-name {
-        font-size: 20px;
-    }
-
-    .stat-row span {
-        font-size: 15px;
-    }
+@media(max-width:370px){
+#ip span,.tabs svg,.awards svg{display:none}
+.row strong{font-size:13px}
+.duo small{font-size:9px}
 }

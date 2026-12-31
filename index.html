@@ -1,82 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Şehrin Efendileri - Oyuncu Karşılaştırma</title>
-
-    <link rel="icon" type="image/jpeg" sizes="1280x1280" href="banner.jpg">
-    <link rel="apple-touch-icon" href="banner.jpg">
-
-    <meta property="og:title" content="Şehrin Efendileri - Oyuncu Karşılaştırma">
-    <meta property="og:description" content="Senin istatistiklerin sunucunun efendisi olmaya yetecek mi? Karşılaştır ve meydan oku!">
-    <meta property="og:image" content="banner.jpg">
-    <meta property="og:type" content="website">
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d13">
+<title>Şehrin Efendileri · Oyuncu Karşılaştırma</title>
+<meta name="description" content="İki oyuncunun CS 1.6 istatistiklerini karşılaştır, sonucu indir ve paylaş.">
+<link rel="icon" href="banner.jpg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/responsive.css">
+<script src="vendor/supabase.js" defer></script>
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
-
-<div class="content-wrap">
-    <header class="page-header">
-        <div class="header-panel">
-            <h1>OYUNCU KARŞILAŞTIRMA</h1>
-            <p id="server-info" class="server-info"></p>
-        </div>
-    </header>
-
-    <form class="search-box" id="search-form">
-        <div class="input-group">
-            <input id="p1-input" class="player-input" placeholder="1. Oyuncu Nick" aria-label="1. oyuncu nicki" autocomplete="off">
-            <input id="p2-input" class="player-input" placeholder="2. Oyuncu Nick" aria-label="2. oyuncu nicki" autocomplete="off">
-        </div>
-        <button id="search-btn" type="submit">KARŞILAŞTIR</button>
-    </form>
-
-    <div id="error-message" role="alert"></div>
-
-    <div id="comparison-wrapper">
-        <div class="cards-layout">
-            <div id="card-1" class="player-card">
-                <div id="p1-badges" class="badge-box"></div>
-                <h2 id="p1-nick" class="card-nick">-</h2>
-                <div id="p1-stats" class="stat-container"></div>
-            </div>
-
-            <div class="vs-badge">VS</div>
-
-            <div id="card-2" class="player-card">
-                <div id="p2-badges" class="badge-box"></div>
-                <h2 id="p2-nick" class="card-nick">-</h2>
-                <div id="p2-stats" class="stat-container"></div>
-            </div>
-        </div>
-
-        <div class="results-section">
-            <div id="winner-panel" class="winner-panel" style="display:none;">
-                <div id="winner-title" class="winner-title">🏆 KAZANAN</div>
-                <div id="winner-name" class="winner-name">-</div>
-
-                <div class="winner-score-label">
-                    <span id="score-label"></span>
-                </div>
-                <div id="winner-score-txt" class="winner-score-val">0 - 0</div>
-
-                <div id="winner-checklist" class="checklist"></div>
-                <div id="winner-summary" class="winner-summary"></div>
-            </div>
-
-            <div class="action-buttons">
-                <button class="btn-action btn-download" id="download-btn" type="button">SONUCU İNDİR</button>
-                <button class="btn-action" id="share-btn" type="button">LİNKİ KOPYALA</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script type="module" src="js/app.js"></script>
-</body>
-</html>
+<header><div class="shell bar">
+<a class="brand" href="./">ŞEHRİN EFENDİLERİ</a>
+<button id="ip" title="Sunucu IP adresini kopyala" aria-label="Sunucu IP adresini kopyala"><span id="address"></span><i data-icon="copy"></i></button>
+</div></header>
+<main class="shell">
+<section class="hero">
+<div class="eyebrow">COUNTER-STRIKE 1.6</div>
+<h1>Oyuncu karşılaştırma</h1>
+<p>İki nick gir, beş istatistikte kimin önde olduğunu gör.</p>
+<form id="search-form" autocomplete="off">
+<label><span>01</span><input id="p1-input" aria-label="Birinci oyuncunun nicki" placeholder="İlk oyuncunun nicki" spellcheck="false" required></label>
+<button type="button" id="swap" aria-label="Oyuncuları değiştir" title="Oyuncuları değiştir"><i data-icon="swap"></i></button>
+<label><span>02</span><input id="p2-input" aria-label="İkinci oyuncunun nicki" placeholder="İkinci oyuncunun nicki" spellcheck="false" required></label>
+<button class="primary" id="search-btn">Karşılaştır</button>
+<button type="button" id="clear" aria-label="Karşılaştırmayı temizle" title="Karşılaştırmayı temizle"><i data-icon="clear"></i></button>
+</form>
+<div id="error-message" role="alert"></div>
+</section>
+<section id="result" hidden>
+<article class="panel board">
+<div class="duo"><div id="p1"><small>1. OYUNCU</small><h2 id="p1-nick"></h2></div>
+<div class="score"><small>SKOR</small><strong id="score"></strong></div>
+<div id="p2"><small>2. OYUNCU</small><h2 id="p2-nick"></h2></div></div>
+<div id="outcome" role="status"></div>
+<div id="stats"></div>
+<div class="awards"><div id="p1-badges"></div><div id="p2-badges"></div></div>
+</article>
+<div class="actions">
+<button id="favorite"><i data-icon="star"></i><span>Favorilere ekle</span></button>
+<button class="primary" id="download"><i data-icon="save"></i><span>Sonucu indir</span></button>
+<button id="copy"><i data-icon="copy"></i>Bağlantıyı kopyala</button>
+<button id="share" hidden><i data-icon="share"></i>Paylaş</button>
+</div></section>
+<section class="panel"><div class="tabs">
+<button id="recent" aria-pressed="true"><i data-icon="clock"></i>Son karşılaştırmalar</button>
+<button id="favorites" aria-pressed="false"><i data-icon="star"></i>Favoriler</button>
+</div><div id="list"></div></section>
+<details class="panel"><summary><i data-icon="guide"></i><span>Karşılaştırma ve Puanlama Rehberi<small>Skor nasıl hesaplanır? Hangi oyuncu hangi rozeti kazanır?</small></span><i data-icon="down"></i></summary>
+<div id="guide"><p>Her istatistik 1 puan değerinde. Eşitlikte iki oyuncu da o kategoriden puan almaz. Toplam puanlar eşitse sonuç beraberedir.</p>
+<div id="rules"></div>
+<p>K/D, öldürme sayısının ölüm sayısına oranıdır. Ölüm sayısı sıfırsa bölen 1 alınır. HS, kafadan vurma oranıdır. Hesaplamada yuvarlanmamış değerler kullanılır.</p>
+<p>Rozetler, karşılaştırılan iki oyuncunun istatistiklerine göre belirlenir ve kalıcı değildir. Paylaşılan bağlantı her açıldığında güncel istatistikler kullanılır. Mevcut sonucu saklamak için görseli indirebilirsiniz.</p>
+</div></details>
+</main><div role="status" id="toast"></div>
+</body></html>

@@ -36,18 +36,6 @@ function fitNick(element, identity, label) {
 }
 
 export const Utils = {
-    showError(msg) {
-        const el = document.getElementById('error-message');
-        el.textContent = msg;
-        el.style.display = msg ? 'block' : 'none';
-    },
-
-    setLoading(loading) {
-        const btn = document.getElementById('search-btn');
-        btn.disabled = loading;
-        btn.textContent = loading ? 'KARŞILAŞTIRILIYOR...' : 'KARŞILAŞTIR';
-    },
-
     splitNick(nick) {
         const text = String(nick ?? '');
         const match = text.match(/^(\|\s*EFEND[İI]\s*\|)\s*/i);
